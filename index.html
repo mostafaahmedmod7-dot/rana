@@ -1,22 +1,29 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إعدادات الموقع</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- ===== بداية الإعدادات ===== -->
 <style>
-body{font-family:Tahoma,sans-serif;background:#FBF3EE;color:#4A3535;max-width:620px;margin:auto;padding:16px;line-height:1.7}
-h2{color:#9c5750;margin:32px 0 8px}
-form{background:#fff;border:1px solid #EFC3BE;border-radius:12px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:14px}
-input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:2px 0 8px;border:1px solid #ddc4bf;border-radius:8px}
-button{font:inherit;background:#9c5750;color:#fff;border:0;border-radius:20px;padding:6px 20px;cursor:pointer;margin-left:6px}
-button.del{background:#fff;color:#a12;border:1px solid #a12}
-img{max-width:110px;display:block;border-radius:8px}
-#msg{position:sticky;top:0;background:#F4E6DE;text-align:center}
-</style></head><body>
+#cpOpen{display:block;margin:0 auto 40px;position:relative;z-index:2}
+#cp{display:none;position:fixed;inset:0;z-index:100;overflow:auto;background:#FBF3EE;padding:16px;line-height:1.7}
+#cp>div{max-width:620px;margin:auto}
+#cp h2{color:#9c5750;margin:32px 0 8px}
+#cp form{background:#fff;border:1px solid #EFC3BE;border-radius:12px;padding:14px;margin:12px 0}
+#cp label{display:block;font-size:14px}
+#cp input,#cp textarea{width:100%;font:inherit;padding:8px;margin:2px 0 8px;border:1px solid #ddc4bf;border-radius:8px}
+#cp button,#cpOpen{font:inherit;background:#9c5750;color:#fff;border:0;border-radius:20px;padding:6px 20px;cursor:pointer}
+#cp button.del{background:#fff;color:#a12;border:1px solid #a12;margin-right:8px}
+#cp img{max-width:110px;border-radius:8px}
+#cp #msg{position:sticky;top:0;background:#F4E6DE;text-align:center}
+</style>
+<button id="cpOpen" type="button">الإعدادات</button>
+<div id="cp"><div>
+<button id="cpClose" type="button">رجوع للموقع</button>
 <p id="msg" role="status"></p>
-<form id="login"><label>الإيميل<input name="email" type="email" required></label><label>الباسورد<input name="password" type="password" required></label><button>دخول</button></form>
-<main id="app" hidden><a href="index.html">افتح الموقع</a> <button id="out">خروج</button><div id="lists"></div></main>
+<form id="login"><label>الباسورد<input name="password" type="password" required></label><button>دخول</button></form>
+<div id="app" hidden><button id="out" type="button">خروج</button>
+<form id="pass"><label>باسورد جديد<input name="newpass" type="password" minlength="6" required></label><button>غيّر الباسورد</button></form>
+<div id="lists"></div></div>
+</div></div>
 <script>
+(() => {
+const ADMIN = "admin@rana-mostafa.com";
 const sb = supabase.createClient("https://wqvuzacgpgrfeftopgmt.supabase.co","sb_publishable_lGFe9YkDLN1t-pG2XSw-nQ_tFyyWqIV");
 const T = {
  settings:["البيانات الأساسية",{name1:"الاسم الأول",name2:"الاسم التاني",start_date:"تاريخ البداية",hero_image_url:"الصورة الرئيسية"}],
@@ -100,10 +107,20 @@ function show(session){
 const login = document.getElementById("login"), app = document.getElementById("app");
 login.onsubmit = async e => {
   e.preventDefault();
-  const {data,error} = await sb.auth.signInWithPassword(Object.fromEntries(new FormData(login)));
-  if(error) return say("الإيميل أو الباسورد غلط، أو الحساب مش متأكد");
+  const {data,error} = await sb.auth.signInWithPassword({email:ADMIN, password:login.password.value});
+  if(error) return say("الباسورد غلط");
   say(""); show(data.session);
 };
 document.getElementById("out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+document.getElementById("pass").onsubmit = async e => {
+  e.preventDefault();
+  const {error} = await sb.auth.updateUser({password:e.target.newpass.value});
+  if(error) return say("ماتغيرش: "+error.message);
+  e.target.reset(); say("الباسورد اتغير");
+};
 sb.auth.getSession().then(({data}) => show(data.session));
-</script></body></html>
+document.getElementById("cpOpen").onclick = () => document.getElementById("cp").style.display="block";
+document.getElementById("cpClose").onclick = () => location.reload();
+})();
+</script>
+<!-- ===== نهاية الإعدادات ===== -->
