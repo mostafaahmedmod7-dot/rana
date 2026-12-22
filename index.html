@@ -4,231 +4,146 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رنا و مصطفى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
-:root{--cream:#FBF3EE;--deep:#F4E6DE;--soft:#EFC3BE;--rose:#B86F6A;--gold:#C9A66B;--ink:#4A3535;--ink2:#8A6F6A;--white:#FFFDFB}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Vazirmatn',sans-serif;background:var(--cream);color:var(--ink);line-height:1.8;overflow-x:hidden}
-h1,h2,.num{font-family:'Aref Ruqaa',serif}
-section{position:relative;z-index:1;padding:90px 24px;max-width:900px;margin:auto;text-align:center}
-.hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.heart{position:absolute;bottom:-40px;color:var(--soft);opacity:.35;animation:up linear infinite}
-@keyframes up{to{transform:translateY(-110vh) rotate(20deg)}}
-@media (prefers-reduced-motion:reduce){.heart{display:none}}
-.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
-h1{font-size:clamp(48px,9vw,96px);line-height:1.2;color:var(--rose)}
-h2{font-size:clamp(30px,5vw,42px);color:var(--rose)}
-.sub{color:var(--ink2);margin-bottom:45px}
-.counter{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.box{background:var(--white);border:1px solid var(--soft);border-radius:14px;padding:18px;min-width:90px;color:var(--ink2);font-size:13px}
-.num{display:block;font-size:38px;color:var(--rose)}
-.photo{margin-top:50px;width:220px;height:220px;border-radius:50%;border:6px solid var(--white);overflow:hidden;background:linear-gradient(135deg,var(--soft),var(--gold))}
-img{width:100%;height:100%;object-fit:cover}
-.timeline{text-align:right;border-right:2px solid var(--soft)}
-.t-item{position:relative;padding:0 30px 40px 0;white-space:pre-line}
-.t-item::before{content:'';position:absolute;right:-10px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--white);border:3px solid var(--rose)}
-.t-item b{display:block;color:var(--gold);font-size:14px}
-.t-item h3{font-family:'Aref Ruqaa',serif;font-size:22px}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.gallery img{aspect-ratio:1;border-radius:16px;cursor:pointer}
-@media (max-width:640px){.gallery{grid-template-columns:repeat(2,1fr)}}
-.lightbox{position:fixed;inset:0;background:rgba(74,53,53,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
-.card{background:var(--white);border:1px solid var(--soft);border-radius:20px;padding:30px;text-align:center;max-width:480px;width:100%;margin:auto}
-.btn{margin-top:20px;border:2px solid var(--rose);background:transparent;color:var(--rose);padding:9px 28px;border-radius:30px;font:inherit;cursor:pointer}
-footer{position:relative;z-index:1;text-align:center;padding:40px;color:var(--ink2)}
-</style>
-</head>
-<body>
-<div class="hearts" id="hearts"></div>
-<section class="hero">
-  <p class="sub" style="margin:0">قصة حب</p>
-  <h1 id="names">...</h1>
-  <p class="sub" id="since">بنحمّل الداتا...</p>
-  <div class="counter" id="counter"></div>
-  <div class="photo" id="heroPhoto"></div>
-</section>
-<section><h2>قصتنا</h2><p class="sub">كل محطة فيها حاجة نفتكرها</p><div class="timeline" id="timeline"></div></section>
-<section><h2>صورنا</h2><p class="sub">دوس على أي صورة تكبر</p><div class="gallery" id="gallery"></div></section>
-<div class="lightbox" id="lightbox"><div class="card"><img id="big" alt="" style="height:auto"><p id="caption"></p><button class="btn">قفل</button></div></div>
-<section><h2>رسايل ليكي</h2><p class="sub">دوس على الزرار كل مرة تحب تقرا رسالة جديدة</p>
-  <div class="card"><p id="msgText">بنحمّل الرسايل...</p><button class="btn" id="msgBtn">رسالة جديدة</button></div>
-</section>
-<footer>صنعت بحب ♥</footer>
-<script>
-(() => {
-const db = supabase.createClient("https://wqvuzacgpgrfeftopgmt.supabase.co","sb_publishable_lGFe9YkDLN1t-pG2XSw-nQ_tFyyWqIV");
-const $ = id => document.getElementById(id);
-for(let i=0;i<14;i++){
-  const h=document.createElement("div"); h.className="heart"; h.textContent="♥";
-  h.style.left=Math.random()*100+"%"; h.style.animationDuration=14+Math.random()*14+"s"; h.style.animationDelay=Math.random()*14+"s";
-  $("hearts").append(h);
-}
-let start;
-function count(){
-  const n=new Date();
-  let y=n.getFullYear()-start.getFullYear(), m=n.getMonth()-start.getMonth(), d=n.getDate()-start.getDate(), h=n.getHours()-start.getHours();
-  if(h<0){h+=24;d--}
-  if(d<0){d+=new Date(n.getFullYear(),n.getMonth(),0).getDate();m--}
-  if(m<0){m+=12;y--}
-  if(y<0) y=m=d=h=0;
-  $("counter").innerHTML=[[y,"سنة"],[m,"شهر"],[d,"يوم"],[h,"ساعة"]].map(([v,l])=>`<div class="box"><span class="num">${v}</span>${l}</div>`).join("");
-}
-const get = async t => (await db.from(t).select("*").order(t==="settings"||t==="messages"?"id":"sort_order")).data || [];
-get("settings").then(([s])=>{
-  if(!s){$("since").textContent="تعذّر تحميل الإعدادات";return}
-  $("names").textContent=`${s.name1} & ${s.name2}`;
-  start=new Date(s.start_date);
-  $("since").textContent=`من ${start.toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"})} وإحنا مع بعض`;
-  if(s.hero_image_url) $("heroPhoto").innerHTML=`<img src="${s.hero_image_url}" alt="">`;
-  count(); setInterval(count,60000);
-});
-get("timeline").then(a=>{
-  $("timeline").innerHTML=a.map(x=>`<div class="t-item"><b>${x.date_label}</b><h3>${x.title}</h3>${x.description||""}</div>`).join("") || "<p>مفيش محطات لسه</p>";
-});
-get("gallery").then(a=>{
-  $("gallery").textContent=a.length?"":"مفيش صور لسه";
-  a.forEach(x=>{
-    const i=Object.assign(document.createElement("img"),{src:x.image_url,alt:x.caption||""});
-    i.onclick=()=>{$("big").src=i.src;$("caption").textContent=i.alt;$("lightbox").style.display="flex"};
-    $("gallery").append(i);
-  });
-});
-$("lightbox").onclick=e=>{if(e.target.id==="lightbox"||e.target.tagName==="BUTTON")$("lightbox").style.display="none"};
-let msgs=[], last=0;
-get("messages").then(a=>{msgs=a.map(x=>x.text);$("msgText").textContent=msgs[0]||"مفيش رسايل لسه"});
-$("msgBtn").onclick=()=>{
-  if(msgs.length<2) return;
-  let i; do{i=Math.floor(Math.random()*msgs.length)}while(i===last);
-  $("msgText").textContent=msgs[last=i];
-};
-})();
-</script>
-<!-- ===== بداية الإعدادات ===== -->
-<style>
-#cpOpen{display:block;margin:0 auto 40px;position:relative;z-index:2}
-#cp{display:none;position:fixed;inset:0;z-index:100;overflow:auto;background:#FBF3EE;padding:16px;line-height:1.7}
-#cp>div{max-width:620px;margin:auto}
-#cp h2{color:#9c5750;margin:32px 0 8px}
-#cp form{background:#fff;border:1px solid #EFC3BE;border-radius:12px;padding:14px;margin:12px 0}
-#cp label{display:block;font-size:14px}
-#cp input,#cp textarea{width:100%;font:inherit;padding:8px;margin:2px 0 8px;border:1px solid #ddc4bf;border-radius:8px}
-#cp button,#cpOpen{font:inherit;background:#9c5750;color:#fff;border:0;border-radius:20px;padding:6px 20px;cursor:pointer}
-#cp button.del{background:#fff;color:#a12;border:1px solid #a12;margin-right:8px}
-#cp img{max-width:110px;border-radius:8px}
-#cp #msg{position:sticky;top:0;background:#F4E6DE;text-align:center}
-</style>
-<button id="cpOpen" type="button">الإعدادات</button>
-<div id="cp"><div>
-<button id="cpClose" type="button">رجوع للموقع</button>
-<p id="msg" role="status"></p>
-<form id="login"><label>الباسورد<input name="password" type="password" required></label><button>دخول</button></form>
-<div id="app" hidden><button id="out" type="button">خروج</button>
-<form id="pass"><label>باسورد جديد<input name="newpass" type="password" minlength="6" required></label><button>غيّر الباسورد</button></form>
-<div id="lists"></div></div>
-</div></div>
-<script>
-(() => {
-const ADMIN = "admin@rana-mostafa.com";
-const sb = supabase.createClient("https://wqvuzacgpgrfeftopgmt.supabase.co","sb_publishable_lGFe9YkDLN1t-pG2XSw-nQ_tFyyWqIV");
-const T = {
- settings:["البيانات الأساسية",{name1:"الاسم الأول",name2:"الاسم التاني",start_date:"تاريخ البداية",hero_image_url:"الصورة الرئيسية"}],
- timeline:["قصتنا",{date_label:"التاريخ",title:"العنوان",description:"الوصف",sort_order:"الترتيب"}],
- gallery:["الصور",{image_url:"الصورة",caption:"التعليق",sort_order:"الترتيب"}],
- messages:["الرسايل",{text:"الرسالة"}]
-};
-const say = t => document.getElementById("msg").textContent = t;
-function el(tag, props={}){ return Object.assign(document.createElement(tag), props); }
-
-function makeForm(table, row){
-  const f = el("form"), inputs = {};
-  for(const [k,name] of Object.entries(T[table][1])){
-    const l = el("label",{textContent:name});
-    const i = el(k==="text"||k==="description" ? "textarea" : "input");
-    if(k==="sort_order") i.type="number";
-    if(k==="start_date") i.type="date";
-    i.value = row[k] ?? (k==="sort_order" ? 0 : "");
-    if(k==="start_date" && row[k]) i.value = new Date(row[k]).toLocaleDateString("en-CA");
-    if(!["description","caption","hero_image_url"].includes(k)) i.required = true;
-    inputs[k]=i;
-    if(k.endsWith("_url")){
-      i.type="hidden"; i.required=false;
-      const img = el("img",{src:i.value, alt:"", hidden:!i.value});
-      const file = el("input",{type:"file", accept:"image/*"});
-      file.onchange = async () => {
-        const x = file.files[0]; if(!x) return;
-        say("بنرفع الصورة...");
-        const path = Date.now()+"."+x.name.split(".").pop();
-        const {error} = await sb.storage.from("photos").upload(path,x);
-        if(error) return say("الرفع فشل: "+error.message);
-        i.value = sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
-        img.src = i.value; img.hidden = false;
-        say("الصورة اترفعت، دوس حفظ");
-      };
-      l.append(img,file);
-    }
-    l.append(i); f.append(l);
+  :root{
+    --cream:#FBF3EE;
+    --cream-deep:#F4E6DE;
+    --rose:#E3A6A0;
+    --rose-soft:#EFC3BE;
+    --deep-rose:#B86F6A;
+    --gold:#C9A66B;
+    --ink:#4A3535;
+    --ink-soft:#8A6F6A;
+    --white:#FFFDFB;
   }
-  f.append(el("button",{textContent: row.id ? "حفظ" : "إضافة"}));
-  f.onsubmit = async e => {
-    e.preventDefault();
-    const v = {};
-    for(const k in inputs) v[k]=inputs[k].value;
-    if("image_url" in v && !v.image_url) return say("اختار صورة الأول");
-    if(v.start_date) v.start_date = new Date(v.start_date+"T00:00").toISOString();
-    const q = row.id ? sb.from(table).update(v).eq("id",row.id) : sb.from(table).insert(v);
-    const {data,error} = await q.select();
-    if(error || !data.length) return say("ماتحفظش: "+(error?.message || "الحساب ده ملوش صلاحية"));
-    await load(); say("اتحفظ");
-  };
-  if(row.id && table!=="settings"){
-    const d = el("button",{type:"button",className:"del",textContent:"مسح"});
-    d.onclick = async () => {
-      if(d.textContent==="مسح"){ d.textContent="دوس تاني للتأكيد"; return; }
-      const {data,error} = await sb.from(table).delete().eq("id",row.id).select();
-      if(error || !data.length) return say("ماتمسحش");
-      await load(); say("اتمسح");
-    };
-    f.append(d);
-  }
-  return f;
-}
 
-async function load(){
-  const box = document.createDocumentFragment();
-  for(const t in T){
-    const {data,error} = await sb.from(t).select("*").order("id");
-    if(error) return say("خطأ: "+error.message);
-    box.append(el("h2",{textContent:T[t][0]}));
-    data.forEach(r => box.append(makeForm(t,r)));
-    if(t!=="settings") box.append(el("h3",{textContent:"إضافة جديد"}), makeForm(t,{}));
-  }
-  document.getElementById("lists").replaceChildren(box);
-}
+  *{margin:0;padding:0;box-sizing:border-box;}
 
-function show(session){
-  login.hidden = !!session; app.hidden = !session;
-  if(session) load();
-}
-const login = document.getElementById("login"), app = document.getElementById("app");
-login.onsubmit = async e => {
-  e.preventDefault();
-  const {data,error} = await sb.auth.signInWithPassword({email:ADMIN, password:login.password.value});
-  if(error) return say("الباسورد غلط");
-  say(""); show(data.session);
-};
-document.getElementById("out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
-document.getElementById("pass").onsubmit = async e => {
-  e.preventDefault();
-  const {error} = await sb.auth.updateUser({password:e.target.newpass.value});
-  if(error) return say("ماتغيرش: "+error.message);
-  e.target.reset(); say("الباسورد اتغير");
-};
-sb.auth.getSession().then(({data}) => show(data.session));
-document.getElementById("cpOpen").onclick = () => document.getElementById("cp").style.display="block";
-document.getElementById("cpClose").onclick = () => location.reload();
-})();
-</script>
-<!-- ===== نهاية الإعدادات ===== -->
-</body>
-</html>
+  body{
+    font-family:'Vazirmatn',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.8;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Aref Ruqaa',serif;
+    font-weight:700;
+  }
+
+  .hearts-bg{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+  .heart{
+    position:absolute;
+    bottom:-40px;
+    opacity:0.35;
+    color:var(--rose-soft);
+    animation:floatUp linear infinite;
+    font-size:22px;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}
+    10%{opacity:0.35;}
+    90%{opacity:0.35;}
+    100%{transform:translateY(-110vh) translateX(20px) rotate(20deg);opacity:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .heart{animation:none;display:none;}
+  }
+
+  section{
+    position:relative;
+    z-index:1;
+    padding:100px 24px;
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:60px 24px;
+    background:radial-gradient(ellipse at top, var(--cream-deep) 0%, var(--cream) 60%);
+  }
+
+  .hero .eyebrow{
+    color:var(--deep-rose);
+    font-size:15px;
+    letter-spacing:0.02em;
+    margin-bottom:18px;
+  }
+
+  .hero h1{
+    font-size:clamp(48px, 9vw, 96px);
+    color:var(--deep-rose);
+    line-height:1.15;
+    margin-bottom:20px;
+  }
+
+  .hero .since{
+    color:var(--ink-soft);
+    font-size:17px;
+    margin-bottom:56px;
+  }
+
+  .counter{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .counter .box{
+    background:var(--white);
+    border:1px solid var(--rose-soft);
+    border-radius:14px;
+    padding:22px 20px;
+    min-width:92px;
+    box-shadow:0 8px 24px -12px rgba(184,111,106,0.35);
+  }
+
+  .counter .num{
+    font-family:'Aref Ruqaa',serif;
+    font-size:38px;
+    color:var(--deep-rose);
+    display:block;
+  }
+
+  .counter .label{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:4px;
+    display:block;
+  }
+
+  .hero-photo{
+    margin-top:56px;
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    border:6px solid var(--white);
+    box-shadow:0 14px 40px -14px rgba(184,111,106,0.5);
+    background:linear-gradient(135deg, var(--rose-soft), var(--gold));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--white);
+    font-size:14px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero-photo img{width:100%;height:100%;object-fit:cover;}
